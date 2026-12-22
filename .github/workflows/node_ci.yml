@@ -36,7 +36,7 @@ jobs:
           coverage_files: reports/coverage/lcov.info
       - if: matrix.node-version == '22.x'
         name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         with:
           args: >
             -Dsonar.projectKey=ngarbezza_testy
