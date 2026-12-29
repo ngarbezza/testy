@@ -116,6 +116,14 @@ defecto):
 }
 ```
 
+Usa `-c` o `--config` para elegir un archivo JSON en lugar de `.testyrc.json`. Las rutas relativas se resuelven desde
+el directorio de trabajo actual. Si Testy no puede leer o interpretar el archivo indicado, muestra un error y termina.
+
+```sh
+npx testy --config config/testy.json tests/example_test.js
+npx testy -c config/testy.json -o tap
+```
+
 Puedes pasar parámetros de configuración a través de la consola agregando estas opciones después de las rutas de tests
 que quieras ejecutar:
 
@@ -127,7 +135,7 @@ que quieras ejecutar:
 - `-o formato` o `--output formato` donde `formato` debe ser `console`, `tap` o `json`. El valor por defecto es `console`.
 
 Estos parámetros por consola pueden ser enviados en el orden que desees y puedes combinarlos como quieras. Toman
-precedencia respecto a los que estén configurados en `.testyrc.json`.
+precedencia respecto a los que estén configurados en el archivo seleccionado.
 
 Estos son todos los parámetros de configuración que existen, ajústalos de acuerdo a tus necesidades.
 Siguiendo este ejemplo de configuración, lo que se va a ejecutar es cada suite de test dentro del directorio `tests`,

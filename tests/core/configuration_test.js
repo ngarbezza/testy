@@ -73,16 +73,39 @@ suite('Configuration parameters', () => {
   });
 });
 
-suite('Configuration without a user configuration file', () => {
+suite('Configuration file selection', () => {
   const cliPath = fileURLToPath(new URL('../../bin/testy_cli.js', import.meta.url));
   const testyUrl = new URL('../../lib/testy.js', import.meta.url).href;
+  const example = `import { suite, test, assert } from '${testyUrl}';\nsuite('s', () => { test('example', () => assert.that(1).isEqualTo(1)); });\n`;
 
   test('running a single file falls back to the default configuration', () => withTempDir(tempDir => {
-    tempDir.writeFile(
-      'some_test.js',
-      `import { suite, test, assert } from '${testyUrl}';\nsuite('s', () => { test('t', () => assert.that(1).isEqualTo(1)); });\n`,
-    );
+    tempDir.writeFile('some_test.js', example);
     const output = execFileSync(process.execPath, [cliPath, 'some_test.js'], { cwd: tempDir.path(), encoding: 'utf8' });
     assert.that(output).matches(/1 passed/);
+  }));
+
+  test('runs explicit tests with a custom file instead of .testyrc.json', () => withTempDir(tempDir => {
+    tempDir.writeFile('.testyrc.json', '{"filter":"never-match","output":"json"}');
+    tempDir.writeFile('my config/testy.json', '{"output":"tap"}');
+    tempDir.writeFile('example_test.js', example);
+    const output = execFileSync(process.execPath, [cliPath, '--config', 'my config/testy.json', 'example_test.js'], {
+      cwd: tempDir.path(),
+      encoding: 'utf8',
+    });
+    assert.that(output).matches(/^ok 1 - example$/mu);
+  }));
+
+  test('command line options override values from the selected file', () => withTempDir(tempDir => {
+    const path = tempDir.writeFile('testy.json', '{"language":"it","output":"json"}');
+    const selected = Configuration.withConfiguration({ output: 'tap' }, path);
+    assert.areEqual(selected.language(), 'it');
+    assert.areEqual(selected.output(), 'tap');
+  }));
+
+  test('reports missing and malformed explicit configuration files', () => withTempDir(tempDir => {
+    const missing = tempDir.pathTo('missing.json');
+    const malformed = tempDir.writeFile('malformed.json', '{');
+    assert.that(() => Configuration.withConfiguration({}, missing)).raises(/missing\.json/);
+    assert.that(() => Configuration.withConfiguration({}, malformed)).raises(/malformed\.json/);
   }));
 });

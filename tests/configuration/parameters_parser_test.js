@@ -137,6 +137,29 @@ suite('Parameters parser', () => {
     assert.areEqual(configurationParams, ['-o', 'tap']);
   });
 
+  test('a leading --config selects a file without consuming test paths or overrides', () => {
+    const params = ParametersParser.getPathsAndConfigurationParams([
+      '--config', 'my config/testy.json', 'one.js', 'two.js', '-o', 'tap',
+    ]);
+    assert.areEqual(params.configFile, 'my config/testy.json');
+    assert.areEqual(params.pathsParams, ['one.js', 'two.js']);
+    assert.areEqual(params.configurationParams, ['-o', 'tap']);
+  });
+
+  test('accepts -c alongside other options after test paths', () => {
+    const params = ParametersParser.getPathsAndConfigurationParams(['one.js', '-f', '-c', 'conf.json']);
+    assert.areEqual(params.configFile, 'conf.json');
+    assert.areEqual(params.pathsParams, ['one.js']);
+    assert.areEqual(params.configurationParams, ['-f']);
+  });
+
+  test('requires a path after the config flag', () => {
+    assert.that(() => ParametersParser.getPathsAndConfigurationParams(['-c']))
+      .raises(new ConfigurationParsingError('Must send a route for -c option'));
+    assert.that(() => ParametersParser.getPathsAndConfigurationParams(['--config', '--fail-fast']))
+      .raises(new ConfigurationParsingError('Must send a route for --config option'));
+  });
+
   test('splits between path params and configuration params when path params are empty', () => {
     const {
       pathsParams,
