@@ -115,7 +115,15 @@ as a template (values here are the defaults):
 }
 ```
 
-You can also pass a configuration through the console when running tests by adding these available options after your
+Use `-c` or `--config` to select a JSON file instead of `.testyrc.json`. Relative paths start at the current working
+directory. If Testy cannot read or parse the selected file, it reports an error and exits.
+
+```sh
+npx testy --config config/testy.json tests/example_test.js
+npx testy -c config/testy.json -o tap
+```
+
+Command line options override values in the selected file. Add these options after your
 test file path:
 
 - `-f` or `--fail-fast` to enable fail fast mode.
